@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Override</title>
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      color: #00ff00;
+      font-family: "Courier New", monospace;
+      overflow: hidden;
+      font-size: 1rem; /* default mobile */
+    }
+    #terminal {
+      white-space: pre-wrap;
+      padding: 20px;
+      font-size: 1em;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 2;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    #passwordBox {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 1.2em;
+      text-align: center;
+      z-index: 3;
+      width: 90%;
+      max-width: 400px;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    input {
+      width: 100%;
+      max-width: 300px;
+      font-size: 1.1em;
+      padding: 10px;
+      margin-top: 15px;
+      text-align: center;
+      border-radius: 8px;
+      border: none;
+    }
+    #birthday {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2em;
+      color: #fff;
+      text-transform: uppercase;
+      text-align: center;
+      display: none;
+      z-index: 4;
+      animation: glitch 1s infinite;
+      padding: 0 10px;
+      max-width: 95%;
+      word-wrap: break-word;
+    }
+    @keyframes glitch {
+      0% { text-shadow: 2px 2px red, -2px -2px blue; }
+      25% { text-shadow: -2px 2px lime, 2px -2px magenta; }
+      50% { text-shadow: 2px -2px cyan, -2px 2px yellow; }
+      75% { text-shadow: -2px -2px orange, 2px 2px purple; }
+      100% { text-shadow: 2px 2px red, -2px -2px blue; }
+    }
+    canvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 1;
+    }
+    /* Larger font for tablets/PC */
+ @media (max-width: 600px) {
+  #birthday {
+    font-size: 1.5em !important; /* mesajı küçült */
+    padding: 0 10px;
+  }
+
+  /* canvas görünür olsun, boyutlarını küçült */
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+
+  #terminal {
+    font-size: 1em;
+    padding: 10px;
+  }
+
+  #passwordBox {
+    font-size: 1.2em;
+  }
+
+  #birthday {
+    font-size: 2.5em;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div id="terminal"></div>
+
+  <div id="passwordBox">
+    <p>🔒 Please verify you are 18 years old.<br>Enter your date of birth:</p>
+    <input type="date" id="passwordInput">
+    <p id="errorMsg" style="color:red; display:none;">Access Denied ❌</p>
+  </div>
+
+  <div id="birthday">🎉 HAPPY BIRTHDAY, My dear! 🎂
+Every line of code reminds me of you… 
+and every smile you give makes my heart skip a beat ❤️  
+I hope your day is as amazing, magical, and beautiful as you are. ✨
+</div>
+
+  <canvas id="matrix"></canvas>
+  
+  <!-- Confetti + Music -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<audio id="music" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+
+
+
+
+  <script>
+    const terminal = document.getElementById("terminal");
+    const passwordBox = document.getElementById("passwordBox");
+    const passwordInput = document.getElementById("passwordInput");
+    const errorMsg = document.getElementById("errorMsg");
+    const birthday = document.getElementById("birthday");
+    const music = document.getElementById("music");
+
+    const text = `
+> Booting system...
+> Accessing secret files...
+> Deploying happiness.exe...
+> Target: Nergiz Hasanova
+> Security Protocol Engaged
+`;
+
+    let i = 0;
+    function typeEffect() {
+      if (i < text.length) {
+        terminal.innerHTML += text.charAt(i);
+        i++;
+        setTimeout(typeEffect, 50);
+      } else {
+        setTimeout(startMatrix, 1000);
+      }
+    }
+
+    function startMatrix() {
+      const c = document.getElementById("matrix");
+      const ctx = c.getContext("2d");
+
+      c.height = window.innerHeight;
+      c.width = window.innerWidth;
+
+      const letters = "01";
+      const fontSize = 14;
+      const columns = c.width / fontSize;
+
+      const drops = [];
+      for (let x = 0; x < columns; x++) drops[x] = 1;
+
+      function draw() {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        ctx.fillStyle = "#0F0";
+        ctx.font = fontSize + "px monospace";
+
+        for (let i = 0; i < drops.length; i++) {
+          const text = letters.charAt(Math.floor(Math.random() * letters.length));
+          ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+          if (drops[i] * fontSize > c.height && Math.random() > 0.975)
+            drops[i] = 0;
+
+          drops[i]++;
+        }
+      }
+      setInterval(draw, 35);
+
+      // Show date prompt
+      setTimeout(() => {
+        passwordBox.style.display = "block";
+      }, 3000);
+    }
+
+    // Check date
+    passwordInput.addEventListener("change", function() {
+      if (passwordInput.value === "2004-08-24") { // YYYY-MM-DD
+        unlockSurprise();
+      } else {
+        errorMsg.style.display = "block";
+      }
+    });
+
+    function unlockSurprise() {
+      passwordBox.style.display = "none";
+      terminal.style.display = "none";
+      birthday.style.display = "block";
+      music.play();
+      launchConfetti();
+      launchHearts();
+      music.currentTime = 0;
+    music.play().catch(e => console.log("Audio play blocked:", e));
+
+    }
+
+    // Confetti
+    function launchConfetti() {
+      const duration = 8 * 1000;
+      const end = Date.now() + duration;
+
+      (function frame() {
+        confetti({
+          particleCount: 7,
+          startVelocity: 30,
+          spread: 360,
+          origin: { x: Math.random(), y: Math.random() - 0.2 }
+        });
+        if (Date.now() < end) {
+          requestAnimationFrame(frame);
+        }
+      }());
+    }
+
+function launchHearts() {
+  const style = document.createElement("style");
+  style.innerHTML = `
+    @keyframes floatUp {
+      from { transform: translateY(0); opacity: 1; }
+      to { transform: translateY(-120vh); opacity: 0; }
+    }
+  `;
+  document.head.appendChild(style);
+
+  setInterval(() => {
+    const heart = document.createElement("div");
+    heart.innerHTML = "❤️";
+    heart.style.position = "fixed"; // fixed olursa scroll etkilenmez
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.fontSize = Math.random() * 30 + 20 + "px";
+    heart.style.top = window.innerHeight + "px"; // ekranın altından başlar
+    heart.style.animation = "floatUp 5s linear forwards";
+    heart.style.pointerEvents = "none";
+    heart.style.zIndex = 9999; // en üstte göster
+    document.body.appendChild(heart);
+
+    setTimeout(() => heart.remove(), 5000);
+  }, 500);
+}
+
+
+    typeEffect();
+  </script>
+</body>
+</html>
